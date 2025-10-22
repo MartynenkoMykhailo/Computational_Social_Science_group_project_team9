@@ -259,6 +259,12 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--values-file",
+        help="Path to a text file containing values (one per line) to match. Overrides --value if provided.",
+        default=None
+    )
+
+    parser.add_argument(
         "--regex",
         help=f"Treat values as regex patterns (default: {config.get('defaults', 'regex')})",
         action='store_true',
@@ -291,7 +297,7 @@ def collect_input_files(input_dir: str, file_filter: str) -> List[str]:
     return input_files
 
 
-def load_filter_values(args: argparse.Namespace) -> Union[Set[str], List[re.Pattern]]:
+'''def load_filter_values(args: argparse.namespace) -> union[set[str], list[re.pattern]]:
     values = set(v.strip() for v in args.value.split(",") if v.strip())
 
     if args.regex:
@@ -300,14 +306,44 @@ def load_filter_values(args: argparse.Namespace) -> Union[Set[str], List[re.Patt
             try:
                 regexes.append(re.compile(reg))
             except re.error as e:
-                log.error(f"Invalid regex pattern '{reg}': {e}")
+                log.error(f"invalid regex pattern '{reg}': {e}")
                 sys.exit(1)
-        log.info(f"Compiled {len(regexes)} regex pattern(s) for field '{args.field}'")
+        log.info(f"compiled {len(regexes)} regex pattern(s) for field '{args.field}'")
         return regexes
     else:
         lower_values = {val.lower() for val in values}
-        log.info(f"Loaded {len(lower_values)} value(s) for exact matching on field '{args.field}'")
-        return lower_values
+        log.info(f"loaded {len(lower_values)} value(s) for exact matching on field '{args.field}'")
+        return lower_values'''
+
+def load_filter_values(args: argparse.Namespace) -> Union[Set[str], List[re.Pattern]]:
+    """
+    Load filter values either from --value (comma-separated)
+    or from a text file (--values-file, one value per line).
+    Supports regex patterns if --regex is set.
+    """
+    # Load values from file if provided
+    if args.values_file:
+        if not os.path.exists(args.values_file):
+            log.error(f"Values file not found: {args.values_file}")
+            sys.exit(1)
+        with open(args.values_file, "r", encoding="utf-8") as f:
+            values = {line.strip() for line in f if line.strip()}
+        log.info(f"Loaded {len(values)} values from file: {args.values_file}")
+    else:
+        # Otherwise, use comma-separated list from --value
+        values = {v.strip() for v in args.value.split(",") if v.strip()}
+
+    # Compile regex patterns if needed
+    if args.regex:
+        try:
+            patterns = [re.compile(v, re.IGNORECASE if args.case_insensitive else 0) for v in values]
+            return patterns
+        except re.error as e:
+            log.error(f"Invalid regex pattern: {e}")
+            sys.exit(1)
+
+    return values
+
 
 
 def generate_output_path(input_file: str, output_dir: str, output_format: str) -> str:
