@@ -12,10 +12,40 @@ This repository hosts the **Computational Social Science (CSS)** research projec
 The project focuses on mining and analyzing large-scale social data from Reddit. By leveraging high-performance data engineering tools and statistical analysis, we investigate social dynamics, user engagement patterns, and discourse trends within specific communities.
 
 The repository is divided into two main components:
-1.  **The Analysis Core**: A comprehensive EDA notebook interpreting the social data.
-2.  **The Engineering Pipeline**: A robust toolset for extracting data from terabyte-scale compressed archives.
+1.  **The Engineering Pipeline**: A robust toolset for extracting data from terabyte-scale compressed archives.
+2.  **The Analysis Core**: A comprehensive EDA notebook interpreting the social data.
+ 
+---
+
+
+## 🛠 Data Engineering Pipeline
+
+To support the analysis, we developed a custom extraction engine capable of processing Reddit's Zstandard (`.zst`) dump files efficiently.
+
+### `reddit_zst_filter.py`
+This script filters streams of compressed data without loading the entire archive into RAM, making it possible to process massive datasets on standard hardware.
+
+**Key Features:**
+* **Smart Filtering**: Filter by Subreddit, Author, Date, or Regex patterns.
+* **Memory Safety**: Uses chunk-based streaming to keep RAM usage low.
+* **Format Flexibility**: Exports to CSV (for manual inspection) or Parquet (for high-performance reading in Pandas).
+
+### Usage Guide
+
+**1. Installation**
+```bash
+# Clone the repo
+git clone [https://github.com/MartynenkoMykhailo/CSS_9_Reddit_analysis.git](https://github.com/MartynenkoMykhailo/CSS_9_Reddit_analysis.git)
+cd CSS_9_Reddit_analysis
+
+# Setup environment
+python3 -m venv venv
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+
 
 ---
+
 
 ## 📊 Exploratory Data Analysis (EDA)
 
@@ -47,30 +77,3 @@ The analysis includes various visualizations generated using `matplotlib` and `s
 * Correlation heatmaps between different metadata fields.
 
 > **How to view**: Launch Jupyter Lab (`jupyter lab`) and open `eda.ipynb` to interact with the plots and reproduce the findings.
-
----
-
-## 🛠 Data Engineering Pipeline
-
-To support the analysis, we developed a custom extraction engine capable of processing Reddit's Zstandard (`.zst`) dump files efficiently.
-
-### `reddit_zst_filter.py`
-This script filters streams of compressed data without loading the entire archive into RAM, making it possible to process massive datasets on standard hardware.
-
-**Key Features:**
-* **Smart Filtering**: Filter by Subreddit, Author, Date, or Regex patterns.
-* **Memory Safety**: Uses chunk-based streaming to keep RAM usage low.
-* **Format Flexibility**: Exports to CSV (for manual inspection) or Parquet (for high-performance reading in Pandas).
-
-### Usage Guide
-
-**1. Installation**
-```bash
-# Clone the repo
-git clone [https://github.com/MartynenkoMykhailo/CSS_9_Reddit_analysis.git](https://github.com/MartynenkoMykhailo/CSS_9_Reddit_analysis.git)
-cd CSS_9_Reddit_analysis
-
-# Setup environment
-python3 -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
-pip install -r requirements.txt
